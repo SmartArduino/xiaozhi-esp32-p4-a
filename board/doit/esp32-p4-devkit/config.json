@@ -1,0 +1,21 @@
+{
+    "manufacturer": "doit",
+    "type": "esp32-p4-devkit",
+    "target": "esp32p4",
+    "builds": [
+        {
+            "name": "esp32-p4-devkit",
+            "sdkconfig_append": [
+                "CONFIG_BOARD_TYPE_DOIT_ESP32_P4_DEVKIT=y",
+                "CONFIG_SPIRAM_MODE_HEX=y",
+                "CONFIG_SPIRAM_SPEED_250M=y",
+                "CONFIG_LIBC_NEWLIB=y",
+                "CONFIG_LIBC_NEWLIB_NANO_FORMAT=n",
+                "CONFIG_LWIP_IPV6=y",
+                "CONFIG_COMPILER_OPTIMIZATION_SIZE=y",
+                "CONFIG_USE_WECHAT_MESSAGE_STYLE=n",
+                "CONFIG_CAMERA_XCLK_USE_ESP_CLOCK_ROUTER=y"
+            ]
+        }
+    ]
+}

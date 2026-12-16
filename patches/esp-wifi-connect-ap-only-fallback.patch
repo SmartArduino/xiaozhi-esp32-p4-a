@@ -1,0 +1,132 @@
+--- a/wifi_configuration_ap.cc
++++ b/wifi_configuration_ap.cc
+@@ -89,9 +89,11 @@
+ 
+     StartAccessPoint();
+     StartWebServer();
+-    
+-    // Start scan immediately
+-    esp_wifi_scan_start(nullptr, false);
++
++    // Start scan immediately; in AP-only mode the list comes from ScanOnceAsStation()
++    if (!ap_only_) {
++        esp_wifi_scan_start(nullptr, false);
++    }
+     // Setup periodic WiFi scan timer.
+     // skip_unhandled_events = false so the timer can wake the CPU from light
+     // sleep on its own; otherwise the AP-mode scan list would stop refreshing
+@@ -132,6 +134,27 @@
+     return "http://192.168.4.1";
+ }
+ 
++void WifiConfigurationAp::ScanOnceAsStation()
++{
++    if (esp_wifi_set_mode(WIFI_MODE_STA) != ESP_OK || esp_wifi_start() != ESP_OK) {
++        ESP_LOGW(TAG, "Station scan before AP start failed");
++        return;
++    }
++    if (esp_wifi_scan_start(nullptr, true) == ESP_OK) {
++        // The SCAN_DONE handler may have taken the records already; only keep a non-empty result here
++        std::lock_guard<std::mutex> lock(mutex_);
++        uint16_t ap_num = 0;
++        esp_wifi_scan_get_ap_num(&ap_num);
++        if (ap_num > 0) {
++            ap_records_.resize(ap_num);
++            esp_wifi_scan_get_ap_records(&ap_num, ap_records_.data());
++            ap_records_.resize(ap_num);
++        }
++        ESP_LOGI(TAG, "Station scan found %u access points", (unsigned)ap_records_.size());
++    }
++    esp_wifi_stop();
++}
++
+ void WifiConfigurationAp::StartAccessPoint()
+ {
+     // Note: esp_netif_init() and esp_wifi_init() should be called once before calling this method
+@@ -164,16 +187,27 @@
+     wifi_config.ap.authmode = WIFI_AUTH_OPEN;
+ 
+     // Start the WiFi Access Point
+-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
++    esp_err_t mode_err = esp_wifi_set_mode(WIFI_MODE_APSTA);
++    if (mode_err == ESP_ERR_NOT_SUPPORTED) {
++        // Some remote Wi-Fi drivers (e.g. ESPP4-A p4_wireless) cannot run AP and STA at once.
++        // Scan once as a station, then serve the portal from a plain AP with that list.
++        ESP_LOGW(TAG, "AP+STA is not supported by the Wi-Fi driver, falling back to AP only");
++        ap_only_ = true;
++        ScanOnceAsStation();
++        mode_err = esp_wifi_set_mode(WIFI_MODE_AP);
++    }
++    ESP_ERROR_CHECK(mode_err);
+     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &wifi_config));
+     ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+     ESP_ERROR_CHECK(esp_wifi_start());
+ 
++    if (!ap_only_) {
+ #ifdef CONFIG_SOC_WIFI_SUPPORT_5G
+-    ESP_ERROR_CHECK(esp_wifi_set_band_mode(WIFI_BAND_MODE_AUTO));
++        ESP_ERROR_CHECK(esp_wifi_set_band_mode(WIFI_BAND_MODE_AUTO));
+ #else
+-    ESP_ERROR_CHECK(esp_wifi_set_band_mode(WIFI_BAND_MODE_2G_ONLY));
++        ESP_ERROR_CHECK(esp_wifi_set_band_mode(WIFI_BAND_MODE_2G_ONLY));
+ #endif
++    }
+ 
+     ESP_LOGI(TAG, "Access Point started with SSID %s", ssid.c_str());
+ 
+@@ -689,7 +723,15 @@
+         ESP_LOGE(TAG, "Password too long");
+         return false;
+     }
+-    
++
++    if (ap_only_) {
++        // A test connection needs the station interface, which would take down the AP and the phone's page.
++        // Save without testing; if the password is wrong the station times out and config mode starts again.
++        ESP_LOGW(TAG, "AP-only mode, saving %s without a test connection", ssid.c_str());
++        last_connected_channel_ = 0;
++        return true;
++    }
++
+     is_connecting_ = true;
+     last_connected_channel_ = 0;
+ 
+@@ -853,12 +895,18 @@
+         std::lock_guard<std::mutex> lock(self->mutex_);
+         uint16_t ap_num = 0;
+         esp_wifi_scan_get_ap_num(&ap_num);
++        if (self->ap_only_ && ap_num == 0) {
++            // Keep the list from the station scan
++            return;
++        }
+ 
+         self->ap_records_.resize(ap_num);
+         esp_wifi_scan_get_ap_records(&ap_num, self->ap_records_.data());
+ 
+-        // 扫描完成，等待10秒后再次扫描
+-        esp_timer_start_once(self->scan_timer_, 10 * 1000000);
++        // 扫描完成，等待10秒后再次扫描；AP-only 模式下无法再扫描
++        if (!self->ap_only_) {
++            esp_timer_start_once(self->scan_timer_, 10 * 1000000);
++        }
+     }
+ }
+ 
+--- a/include/wifi_configuration_ap.h
++++ b/include/wifi_configuration_ap.h
+@@ -65,6 +65,7 @@
+     esp_event_handler_instance_t instance_got_ip_;
+     esp_timer_handle_t scan_timer_ = nullptr;
+     bool is_connecting_ = false;
++    bool ap_only_ = false;  // driver cannot run AP and STA together
+     esp_netif_t* ap_netif_ = nullptr;
+     std::vector<wifi_ap_record_t> ap_records_;
+     uint8_t last_connected_channel_ = 0;
+@@ -82,6 +83,7 @@
+ 
+     void StartAccessPoint();
+     void StartWebServer();
++    void ScanOnceAsStation();
+ 
+     // Event handlers
+     static void WifiEventHandler(void* arg, esp_event_base_t event_base, int32_t event_id, void* event_data);
