@@ -88,6 +88,7 @@ XiaoZhi turns the board into a voice assistant. The same ESPP4-A board also runs
 - [esp32-p4-home-hub](https://github.com/SmartArduino/esp32-p4-home-hub): a smart-home hub without a Raspberry Pi.
 - [esp32-p4-ha-panel](https://github.com/SmartArduino/esp32-p4-ha-panel): Home Assistant touch panel with a camera.
 - [esp32-p4-airscope](https://github.com/SmartArduino/esp32-p4-airscope): dual-band Wi-Fi and BLE scanner.
+- [esp32-p4-wifi-csi](https://github.com/SmartArduino/esp32-p4-wifi-csi): camera-free activity recognition from 5 GHz Wi-Fi CSI, with inference on an ESP32-P4 (built for the Espressif Function EV Board).
 - [awesome-esp32-p4](https://github.com/SmartArduino/awesome-esp32-p4): 130+ open-source projects for the ESP32-P4.
 
 ## License

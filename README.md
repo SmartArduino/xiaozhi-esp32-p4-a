@@ -88,6 +88,7 @@ python -m esptool --chip esp32p4 -p COM5 -b 921600 write-flash 0x0 build/merged-
 - [esp32-p4-home-hub](https://github.com/SmartArduino/esp32-p4-home-hub):不需要树莓派的智能家居中枢。
 - [esp32-p4-ha-panel](https://github.com/SmartArduino/esp32-p4-ha-panel):Home Assistant 触摸中控屏 + 摄像头。
 - [esp32-p4-airscope](https://github.com/SmartArduino/esp32-p4-airscope):双频 Wi-Fi 和 BLE 扫描仪。
+- [esp32-p4-wifi-csi](https://github.com/SmartArduino/esp32-p4-wifi-csi):用 5 GHz Wi-Fi CSI 做无摄像头的人体活动识别,ESP32-P4 本地推理(基于乐鑫 Function EV Board)。
 - [awesome-esp32-p4](https://github.com/SmartArduino/awesome-esp32-p4):130 多个 ESP32-P4 开源项目。
 
 ## 许可
