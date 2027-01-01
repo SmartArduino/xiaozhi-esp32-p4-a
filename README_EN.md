@@ -11,6 +11,8 @@ Run the [XiaoZhi AI chatbot](https://github.com/78/xiaozhi-esp32) on the [ESPP4-
 
 This repository is not a copy of XiaoZhi. It holds only what the board needs: one board directory, one 75-line patch and a setup script.
 
+**Board site:** [wiring and ESP-IDF setup](https://p4a.doit.am/en/docs/) · [pins and schematic](https://p4a.doit.am/en/hardware/) · [project page](https://p4a.doit.am/en/apps/xiaozhi/)
+
 ## Status
 
 The firmware builds with ESP-IDF v6.1. It was flashed to the board for debugging during development, but no test record was kept, so none of the functions (conversation, touch, camera recognition, long-run stability) is confirmed yet. Treat it as not fully tested. Please open an [issue](https://github.com/SmartArduino/xiaozhi-esp32-p4-a/issues) if something fails.

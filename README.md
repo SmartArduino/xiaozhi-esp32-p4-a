@@ -11,6 +11,8 @@
 
 本仓库不是小智的完整拷贝,只包含让它支持这块板子所需的东西:一个板级目录、一个 75 行的补丁和一个准备脚本。
 
+**开发板资料站:** [接线和开发环境教程](https://p4a.doit.am/docs/) · [引脚和原理图](https://p4a.doit.am/hardware/) · [项目介绍](https://p4a.doit.am/apps/xiaozhi/)
+
 ## 状态
 
 固件在 ESP-IDF v6.1 下编译通过。开发过程中曾烧录到开发板上调试,但没有留下测试记录,所以各项功能(对话、触摸、摄像头识别、长时间稳定性)是否正常目前都没有确认,请按"未经完整测试"对待。遇到问题欢迎提 [issue](https://github.com/SmartArduino/xiaozhi-esp32-p4-a/issues)。
